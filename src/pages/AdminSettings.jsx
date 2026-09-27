@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { fetchAdmins, addAdmin, getCurrentUser, logoutAdmin } from '../api.js';
+import { fetchAdmins, addAdmin, getCurrentUser } from '../api.js';
 
 function AdminSettings() {
   const [admins, setAdmins] = useState([]);

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getProjects, getProject, createProject, updateProject, deleteProject, updateProjectStatus } from '../services/roboticsApi.js';
+import { getProjects, createProject, updateProject, deleteProject, updateProjectStatus } from '../services/roboticsApi.js';
 
 function RoboticsPlatform() {
   const [projects, setProjects] = useState([]);
