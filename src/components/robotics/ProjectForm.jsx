@@ -38,7 +38,15 @@ function ProjectForm({ project, onCancel, onSaved }) {
     setSubmitting(true);
     try {
       const payload = {
-        ...form,
+        title: form.title.trim(),
+        category: form.category,
+        level: form.level,
+        duration: form.duration.trim(),
+        description: form.description.trim(),
+        imageUrl: form.imageUrl?.trim() || undefined,
+        codeUrl: form.codeUrl?.trim() || undefined,
+        instructionsUrl: form.instructionsUrl?.trim() || undefined,
+        status: form.status,
         learningObjectives: form.learningObjectives.filter(s => s && s.trim() !== ''),
         requiredComponents: form.requiredComponents.filter(s => s && s.trim() !== ''),
         skills: form.skills.filter(s => s && s.trim() !== ''),
@@ -128,11 +136,6 @@ function ProjectForm({ project, onCancel, onSaved }) {
         <div className="form-group">
           <label>Description *</label>
           <textarea rows={3} value={form.description} onChange={e => setForm({...form, description: e.target.value})} required />
-        </div>
-
-        <div className="form-group">
-          <label>Image URL</label>
-          <input type="url" value={form.imageUrl} onChange={e => setForm({...form, imageUrl: e.target.value})} placeholder="https://..." />
         </div>
 
         <div className="form-group">
