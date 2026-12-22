@@ -3,6 +3,7 @@ const TOKEN_KEY = 'admin_jwt';
 const USER_KEY = 'admin_user';
 const ADMIN_ROLES = new Set(['ADMIN', 'SUPER_ADMIN']);
 export const AUTH_UNAUTHORIZED_EVENT = 'auth:unauthorized';
+export const AUTH_PROFILE_UPDATED_EVENT = 'auth:profile-updated';
 
 function decodeBase64Url(segment) {
   const normalized = segment.replace(/-/g, '+').replace(/_/g, '/');
@@ -115,6 +116,46 @@ export async function fetchAdmins() {
   if (!res.ok) {
     const err = await res.json().catch(() => ({ message: 'Failed to fetch admins' }));
     throw new Error(err.message || 'Failed to fetch admins');
+  }
+  return res.json();
+}
+
+function notifyProfileUpdated(user) {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(AUTH_PROFILE_UPDATED_EVENT, { detail: user }));
+  }
+}
+
+export async function updateAdminProfile(data) {
+  const res = await authFetch('/admin/profile', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ message: 'Failed to update profile' }));
+    const message = Array.isArray(err.message) ? err.message.join(', ') : err.message;
+    throw new Error(message || 'Failed to update profile');
+  }
+  const result = await res.json();
+  if (isTokenValid(result?.token)) {
+    localStorage.setItem(TOKEN_KEY, result.token);
+  }
+  if (result?.user) {
+    localStorage.setItem(USER_KEY, JSON.stringify(result.user));
+    notifyProfileUpdated(result.user);
+  }
+  return result.user;
+}
+
+export async function deleteAdmin(id) {
+  const res = await authFetch(`/admin/${id}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ message: 'Failed to delete admin' }));
+    const message = Array.isArray(err.message) ? err.message.join(', ') : err.message;
+    throw new Error(message || 'Failed to delete admin');
   }
   return res.json();
 }

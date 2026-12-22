@@ -1,7 +1,19 @@
-import { getCurrentUser } from '../api.js';
+import { useState, useEffect } from 'react';
+import { AUTH_PROFILE_UPDATED_EVENT, getCurrentUser } from '../api.js';
 
 function Header() {
-  const user = getCurrentUser();
+  const [user, setUser] = useState(() => getCurrentUser());
+
+  useEffect(() => {
+    const handleProfileUpdated = (event) => {
+      setUser(event?.detail || getCurrentUser());
+    };
+
+    window.addEventListener(AUTH_PROFILE_UPDATED_EVENT, handleProfileUpdated);
+    return () => {
+      window.removeEventListener(AUTH_PROFILE_UPDATED_EVENT, handleProfileUpdated);
+    };
+  }, []);
 
   return (
     <header className="admin-header">

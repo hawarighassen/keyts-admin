@@ -458,6 +458,18 @@ main {
   align-items: start;
 }
 
+.settings-main-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.btn-delete-sm {
+  width: auto;
+  flex: none;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
 .current-admin-card {
   background: white;
   border: 1px solid #eaeaea;
