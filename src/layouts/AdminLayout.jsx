@@ -1,10 +1,25 @@
-import { Navigate } from "react-router-dom";
+import { useEffect } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar.jsx";
 import Header from "../components/Header.jsx";
-import { isAuthenticated } from "../api.js";
+import { AUTH_UNAUTHORIZED_EVENT, isAuthenticated } from "../api.js";
 
 function AdminLayout({ children }) {
-  if (!isAuthenticated()) {
+  const navigate = useNavigate();
+  const authenticated = isAuthenticated();
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      navigate("/login", { replace: true });
+    };
+
+    window.addEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
+    return () => {
+      window.removeEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
+    };
+  }, [navigate]);
+
+  if (!authenticated) {
     return <Navigate to="/login" replace />;
   }
 
